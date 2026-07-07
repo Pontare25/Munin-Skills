@@ -1,0 +1,25 @@
+{
+  "name": "munin",
+  "owner": {
+    "name": "Pontare25"
+  },
+  "metadata": {
+    "description": "Portable, self-authored Claude skills. General-purpose and vault-agnostic. Works in Claude Code and Claude Desktop.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "munin-skills",
+      "source": "./plugins/munin-skills",
+      "description": "General-purpose, personally maintained Claude skills.",
+      "author": {
+        "name": "Pontare25"
+      },
+      "category": "productivity",
+      "version": "0.1.0",
+      "keywords": [
+        "skills"
+      ]
+    }
+  ]
+}

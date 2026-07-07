@@ -134,3 +134,11 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Claude Code — keep shared config committable, ignore per-machine local overrides
+.claude/settings.local.json

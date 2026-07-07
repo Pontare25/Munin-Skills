@@ -1,0 +1,18 @@
+{
+  "name": "munin-skills",
+  "version": "0.1.0",
+  "description": "General-purpose, personally maintained Claude skills.",
+  "strict": false,
+  "skills": [
+    "./skills"
+  ],
+  "author": {
+    "name": "Pontare25"
+  },
+  "homepage": "https://github.com/Pontare25/Munin-Skills",
+  "repository": "https://github.com/Pontare25/Munin-Skills",
+  "license": "MIT",
+  "keywords": [
+    "skills"
+  ]
+}
