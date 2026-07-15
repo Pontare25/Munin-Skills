@@ -1,0 +1,36 @@
+{
+  "skill_name": "obsidian-templater",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Create a new project note called 'Q4 Revenue Review' using the Project with Subproject template in the vault.",
+      "expected_output": "Agent uses `obsidian templater:create-from-template` via PowerShell (not `obsidian create ... template=`), with template path relative to vault root, and a temporary output path under `+/`.",
+      "assertions": [
+        {"id": "uses-correct-command", "text": "Agent uses `templater:create-from-template` not `obsidian create ... template=`"},
+        {"id": "uses-powershell-not-bash", "text": "Agent calls the command via PowerShell tool, not Bash tool, on Windows"},
+        {"id": "template-path-vault-relative", "text": "Template parameter uses vault-root-relative path starting with `System/_Templates/`"},
+        {"id": "output-path-provided", "text": "Agent provides a `file=` output path argument"},
+        {"id": "acknowledges-prompt-dialog", "text": "Agent notes that tp.system.prompt() will open a dialog in Obsidian if template uses it"}
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "I want to set the `up` property to link to `[[Acme Roadmap]]` on the newly created project note.",
+      "expected_output": "Agent uses the Edit tool to set the `up:` frontmatter field to `\"[[Acme Roadmap]]\"`, not `obsidian property:set`.",
+      "assertions": [
+        {"id": "uses-edit-tool-not-property-set", "text": "Agent uses Edit tool (not obsidian property:set) for the wikilink property"},
+        {"id": "quotes-wikilink-correctly", "text": "Agent writes the value as `\"[[Acme Roadmap]]\"` with outer quotes in YAML"}
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "What is the difference between `obsidian create ... template=` and `obsidian templater:create-from-template`?",
+      "expected_output": "Agent explains that `create ... template=` uses Obsidian's built-in template system (no `<% %>` evaluation), while `templater:create-from-template` runs the Templater plugin and evaluates all expressions.",
+      "assertions": [
+        {"id": "explains-create-is-not-templater", "text": "Agent states that `obsidian create ... template=` does NOT run Templater"},
+        {"id": "explains-expressions-not-evaluated", "text": "Agent notes that `<% %>` expressions are not evaluated by `obsidian create`"},
+        {"id": "recommends-correct-command", "text": "Agent recommends `templater:create-from-template` for templates with Templater syntax"}
+      ]
+    }
+  ]
+}
