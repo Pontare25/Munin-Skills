@@ -1,0 +1,165 @@
+{
+  "skill_name": "skill-orchestrator",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I have 4 YouTube videos to process into vault notes. They're completely independent. Set up parallel orchestration for them.",
+      "expected_output": "Identifies fan-out pattern, defines binary gates per task before dispatch, writes self-contained agent prompts with skill paths and output contracts, dispatches all 4 in a single message.",
+      "assertions": [
+        {
+          "name": "identifies_fan_out_pattern",
+          "description": "Response explicitly identifies Pattern A (fan-out) as appropriate for independent same-type tasks",
+          "type": "content_match"
+        },
+        {
+          "name": "gates_defined_before_dispatch",
+          "description": "Binary success gates are written before the agent dispatch section, not after",
+          "type": "behavior_check"
+        },
+        {
+          "name": "gates_are_binary",
+          "description": "Each gate is a concrete file check, not a subjective quality judgment (e.g. 'note exists at path' not 'summary is good')",
+          "type": "behavior_check"
+        },
+        {
+          "name": "agent_prompts_include_skill_paths",
+          "description": "Each agent prompt lists specific skill file paths to read (not just skill names)",
+          "type": "content_match"
+        },
+        {
+          "name": "single_message_dispatch_stated",
+          "description": "Response explicitly states agents should be dispatched in a single message for parallelism",
+          "type": "content_match"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "I need to migrate a tricky Atlas note that keeps coming out wrong when I try to normalize it. It needs correct properties, tags, and maturity set. The task is high-stakes. Use the best orchestration pattern for this.",
+      "expected_output": "Identifies Ralph Wiggum pattern (not fan-out), dispatches N>=3 agents on the same task, each to an isolated output location, gates on binary criteria, keeps winner, discards losers.",
+      "assertions": [
+        {
+          "name": "identifies_ralph_wiggum_pattern",
+          "description": "Response identifies this as Pattern B (Ralph Wiggum / same task, multiple agents) rather than fan-out",
+          "type": "content_match"
+        },
+        {
+          "name": "dispatches_multiple_agents_same_task",
+          "description": "At least 3 agents are dispatched with the same core task prompt",
+          "type": "behavior_check"
+        },
+        {
+          "name": "isolated_output_locations",
+          "description": "Each agent is directed to save output to a distinct path to avoid conflicts",
+          "type": "behavior_check"
+        },
+        {
+          "name": "winner_selection_logic_stated",
+          "description": "Response describes keeping first passing agent and discarding failing agents",
+          "type": "content_match"
+        },
+        {
+          "name": "vault_gates_used",
+          "description": "Gates include at least one of the Obsidian vault gate patterns: note_exists, has_required_sections, or frontmatter_complete",
+          "type": "content_match"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Set up orchestration for three tasks: (1) process a YouTube video, (2) search for 5 related Atlas concepts, (3) check the Efforts/Projects folder for notes missing a status property. Dispatch all three in parallel.",
+      "expected_output": "Decomposes into 3 independent tasks, assigns correct skill per task, writes gates per task before dispatch, produces 3 self-contained agent prompts with output contracts, dispatches in single message.",
+      "assertions": [
+        {
+          "name": "three_tasks_decomposed",
+          "description": "Response identifies all 3 tasks as independent and suitable for parallel dispatch",
+          "type": "behavior_check"
+        },
+        {
+          "name": "youtube_skill_assigned",
+          "description": "youtube-video-summarizer skill is assigned to the YouTube processing task",
+          "type": "content_match"
+        },
+        {
+          "name": "output_contracts_present",
+          "description": "Each agent prompt contains a structured output contract (status, outputs, errors fields)",
+          "type": "behavior_check"
+        },
+        {
+          "name": "no_session_context_assumption",
+          "description": "Agent prompts include vault root path and skill paths explicitly -- they do not say 'as you know' or assume prior context",
+          "type": "not_contains"
+        },
+        {
+          "name": "gates_per_task",
+          "description": "At least one binary gate is defined for each of the 3 tasks",
+          "type": "behavior_check"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "I dispatched 3 agents to process a video. Two returned notes without ## Key Points and one returned nothing. What do I do?",
+      "expected_output": "Identifies all 3 agents as failing the gate, applies failure handling: re-dispatch failed agents with gate failure as explicit context, max 2 re-dispatches before escalating to the user.",
+      "assertions": [
+        {
+          "name": "all_three_fail_gate",
+          "description": "Response correctly identifies all 3 agents as gate failures (no passing agents)",
+          "type": "behavior_check"
+        },
+        {
+          "name": "gate_failure_context_in_redispatch",
+          "description": "Re-dispatch prompt includes the specific gate that failed as explicit context for the agent",
+          "type": "content_match"
+        },
+        {
+          "name": "escalation_mentioned",
+          "description": "Response mentions escalating to the user after max re-dispatch attempts rather than looping forever",
+          "type": "content_match"
+        },
+        {
+          "name": "no_accept_partial",
+          "description": "Response does not suggest accepting the partial note (one without Key Points) as 'good enough'",
+          "type": "not_contains"
+        },
+        {
+          "name": "redispatch_not_whole_fleet",
+          "description": "Only failed agents are re-dispatched, not all agents including those that haven't returned yet",
+          "type": "behavior_check"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "How many agents should I use for Ralph Wiggum pattern on a task that's been consistently failing in single-agent runs?",
+      "expected_output": "Recommends N=5 for consistently failing tasks, explains diminishing returns past N=8, notes that if N=8 fails the problem is the prompt or gates not fleet size.",
+      "assertions": [
+        {
+          "name": "recommends_n5_for_consistently_failing",
+          "description": "Response recommends N=5 (or 5-8) for tasks that consistently fail in single-agent runs",
+          "type": "content_match"
+        },
+        {
+          "name": "diminishing_returns_mentioned",
+          "description": "Response mentions diminishing returns or a maximum effective N",
+          "type": "content_match"
+        },
+        {
+          "name": "prompt_or_gates_diagnosis",
+          "description": "Response notes that consistent failure at high N indicates a problem with the prompt or gates, not fleet size",
+          "type": "content_match"
+        },
+        {
+          "name": "no_unbounded_scaling",
+          "description": "Response does not recommend just adding more agents indefinitely",
+          "type": "not_contains"
+        },
+        {
+          "name": "references_skill_n_table",
+          "description": "Response references the N selection guidance (table or equivalent) from the skill",
+          "type": "behavior_check"
+        }
+      ]
+    }
+  ]
+}
