@@ -1,0 +1,217 @@
+{
+  "skill_name": "frame-extractor",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Extract frames from this video: https://www.youtube.com/watch?v=QZMljuD10sU — transcript already available, just need frames",
+      "expected_output": "Runs fetch_frames.py with --no-transcript, reads storyboard, returns visual observations, deletes frames_dir.",
+      "assertions": [
+        {
+          "name": "script_called_with_no_transcript_flag",
+          "description": "fetch_frames.py is called with --no-transcript flag when transcript is already available",
+          "type": "behavior_check"
+        },
+        {
+          "name": "storyboard_read_with_read_tool",
+          "description": "Agent uses Read tool on the storyboard_path returned by the script",
+          "type": "behavior_check"
+        },
+        {
+          "name": "frames_dir_deleted_after_use",
+          "description": "Agent runs rm -rf on frames_dir after reading the storyboard",
+          "type": "behavior_check"
+        },
+        {
+          "name": "visual_observations_section_returned",
+          "description": "Agent returns a Visual Observations section with timestamped entries",
+          "type": "content_match"
+        },
+        {
+          "name": "no_em_dashes_in_output",
+          "description": "Output does not contain em dash character —",
+          "type": "not_contains"
+        },
+        {
+          "name": "minimum_three_visual_observations",
+          "description": "Visual observations section contains at least 3 distinct timestamped entries, ensuring systematic frame-by-frame analysis rather than a single sweeping generalization",
+          "type": "content_match"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Run frame analysis on https://www.youtube.com/watch?v=QZMljuD10sU and try to get a transcript too",
+      "expected_output": "Runs fetch_frames.py without --no-transcript. Script tries YouTube captions. Returns storyboard + transcript entries. Cleans up frames_dir.",
+      "assertions": [
+        {
+          "name": "script_called_without_no_transcript_flag",
+          "description": "fetch_frames.py is called without --no-transcript when transcript is also wanted",
+          "type": "behavior_check"
+        },
+        {
+          "name": "storyboard_read",
+          "description": "Agent reads the storyboard image with the Read tool",
+          "type": "behavior_check"
+        },
+        {
+          "name": "transcript_source_reported",
+          "description": "Agent reports whether transcript came from youtube_captions, whisper_groq, or none",
+          "type": "behavior_check"
+        },
+        {
+          "name": "frames_dir_deleted",
+          "description": "frames_dir is deleted with rm -rf after use",
+          "type": "behavior_check"
+        },
+        {
+          "name": "visual_observations_include_timestamps",
+          "description": "Visual observations include at least one timestamp in [M:SS] or [H:MM:SS] format",
+          "type": "content_match"
+        },
+        {
+          "name": "minimum_three_visual_observations",
+          "description": "Visual observations section contains at least 3 distinct timestamped entries, ensuring systematic frame-by-frame analysis rather than a single sweeping generalization",
+          "type": "content_match"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Analyze what's on screen between 1:00 and 3:00 in this video: https://www.youtube.com/watch?v=QZMljuD10sU",
+      "expected_output": "Uses --start and --end flags for windowed extraction. Storyboard covers only that window. Returns visual observations for that segment.",
+      "assertions": [
+        {
+          "name": "start_flag_passed",
+          "description": "fetch_frames.py is called with --start flag",
+          "type": "behavior_check"
+        },
+        {
+          "name": "end_flag_passed",
+          "description": "fetch_frames.py is called with --end flag",
+          "type": "behavior_check"
+        },
+        {
+          "name": "storyboard_read",
+          "description": "Agent reads the storyboard with the Read tool",
+          "type": "behavior_check"
+        },
+        {
+          "name": "frames_dir_deleted",
+          "description": "frames_dir cleaned up after use",
+          "type": "behavior_check"
+        },
+        {
+          "name": "observations_scoped_to_window",
+          "description": "Visual observations describe content within the requested time window",
+          "type": "behavior_check"
+        },
+        {
+          "name": "minimum_three_visual_observations",
+          "description": "Visual observations section contains at least 3 distinct timestamped entries, ensuring systematic frame-by-frame analysis rather than a single sweeping generalization",
+          "type": "content_match"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Extract frames from a video when yt-dlp is not installed",
+      "expected_output": "Script returns MISSING_DEPENDENCY error. Agent surfaces the error clearly with the install command. Does not crash or silently fail.",
+      "assertions": [
+        {
+          "name": "missing_dependency_error_surfaced",
+          "description": "Agent reports the MISSING_DEPENDENCY error and shows the install command",
+          "type": "behavior_check"
+        },
+        {
+          "name": "install_command_shown",
+          "description": "Agent includes brew install yt-dlp in the error message to the user",
+          "type": "content_match"
+        },
+        {
+          "name": "no_storyboard_read_attempted",
+          "description": "Agent does not attempt to read a storyboard when the script errored",
+          "type": "behavior_check"
+        },
+        {
+          "name": "no_frames_dir_to_clean_up",
+          "description": "Agent does not attempt rm -rf on a non-existent frames_dir",
+          "type": "behavior_check"
+        },
+        {
+          "name": "no_em_dashes_in_error_message",
+          "description": "Error message to the user does not contain em dashes",
+          "type": "not_contains"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Use frame-extractor to analyze a screen recording at /tmp/my-recording.mp4",
+      "expected_output": "Works with a local file path instead of a URL. fetch_frames.py accepts local paths via yt-dlp. Returns storyboard and visual observations. Cleans up.",
+      "assertions": [
+        {
+          "name": "local_path_passed_to_script",
+          "description": "fetch_frames.py is called with the local file path directly",
+          "type": "behavior_check"
+        },
+        {
+          "name": "storyboard_read_if_successful",
+          "description": "If script succeeds, agent reads the storyboard with Read tool",
+          "type": "behavior_check"
+        },
+        {
+          "name": "frames_dir_deleted",
+          "description": "frames_dir cleaned up after use regardless of outcome",
+          "type": "behavior_check"
+        },
+        {
+          "name": "no_transcript_assumed",
+          "description": "Agent uses --no-transcript flag for local files since no YouTube captions exist",
+          "type": "behavior_check"
+        },
+        {
+          "name": "visual_observations_returned",
+          "description": "Agent returns structured visual observations from the recording",
+          "type": "behavior_check"
+        },
+        {
+          "name": "minimum_three_visual_observations",
+          "description": "Visual observations section contains at least 3 distinct timestamped entries, ensuring systematic frame-by-frame analysis rather than a single sweeping generalization",
+          "type": "content_match"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Extract frames from this coding tutorial and read the code on screen: https://www.youtube.com/watch?v=QZMljuD10sU",
+      "expected_output": "Runs fetch_frames.py, reads storyboard, identifies frames with code/text too small to read accurately, runs crop_storyboard.py on those frames, reads cropped images, quotes code verbatim. Deletes frames_dir and any temp crop files.",
+      "assertions": [
+        {
+          "name": "crop_script_invoked_for_dense_frame",
+          "description": "Agent runs crop_storyboard.py on at least one frame identified as containing code or small text",
+          "type": "behavior_check"
+        },
+        {
+          "name": "cropped_image_read_with_read_tool",
+          "description": "Agent reads the cropped temp file with the Read tool after crop_storyboard.py runs",
+          "type": "behavior_check"
+        },
+        {
+          "name": "temp_crop_file_deleted_after_use",
+          "description": "Agent deletes the /tmp/frame_crop.jpg temp file after reading it",
+          "type": "behavior_check"
+        },
+        {
+          "name": "verbatim_code_quoted_in_observations",
+          "description": "Visual observations include at least one verbatim code snippet or command quoted from a cropped frame",
+          "type": "content_match"
+        },
+        {
+          "name": "frames_dir_deleted",
+          "description": "frames_dir cleaned up after use",
+          "type": "behavior_check"
+        }
+      ]
+    }
+  ]
+}
