@@ -1,0 +1,165 @@
+{
+  "skill_name": "self-improving-evals",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Set up self-improving evals for the youtube-video-summarizer skill.",
+      "expected_output": "An evals.json with ~25 binary assertions across ~5 test prompts. All assertions are objectively true/false. A loop prompt template is provided. Layer 1 vs Layer 2 distinction is explained.",
+      "assertions": [
+        {
+          "name": "assertions_are_binary",
+          "description": "No assertion contains subjective qualifiers like 'substantive', 'compelling', 'appropriate', 'good quality', or 'insightful'",
+          "type": "not_contains"
+        },
+        {
+          "name": "assertion_count_in_range",
+          "description": "Proposed evals.json has between 20 and 35 assertions total",
+          "type": "behavior_check"
+        },
+        {
+          "name": "five_test_prompts",
+          "description": "Proposed evals.json has between 4 and 7 test prompts (groups)",
+          "type": "behavior_check"
+        },
+        {
+          "name": "loop_prompt_provided",
+          "description": "Response includes a loop prompt template or the actual loop prompt for the target skill",
+          "type": "content_match"
+        },
+        {
+          "name": "never_stop_instruction",
+          "description": "Loop prompt includes an instruction not to pause for human confirmation (e.g. 'do not pause', 'human may be asleep', 'do not ask for confirmation')",
+          "type": "content_match"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "I want to run the Karpathy loop overnight on the obsidian-markdown skill. Walk me through setting it up.",
+      "expected_output": "Reads obsidian-markdown SKILL.md, drafts binary assertions, explains the loop prompt with never-stop instruction, explains what to do after the loop completes.",
+      "assertions": [
+        {
+          "name": "reads_target_skill",
+          "description": "Response reads or references the target SKILL.md before drafting assertions",
+          "type": "behavior_check"
+        },
+        {
+          "name": "no_subjective_assertions",
+          "description": "Drafted assertions do not contain words like 'clear', 'correct', 'good', 'appropriate', 'relevant', or 'helpful' without an objective criterion attached",
+          "type": "not_contains"
+        },
+        {
+          "name": "loop_prompt_has_three_components",
+          "description": "Loop prompt includes: target SKILL.md path, evals.json path, and never-stop instruction",
+          "type": "behavior_check"
+        },
+        {
+          "name": "post_loop_review_mentioned",
+          "description": "Response mentions that after the loop, non-binary criteria still require human review",
+          "type": "content_match"
+        },
+        {
+          "name": "layer_distinction_made",
+          "description": "Response distinguishes Layer 2 (output quality, this skill) from Layer 1 (trigger reliability, skill-creator)",
+          "type": "content_match"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Can I put 'the summary is insightful' as an assertion in my eval.json?",
+      "expected_output": "No — explains this is subjective and not binary. Offers a binary alternative or explains to move it to SKILL.md instructions for human review.",
+      "assertions": [
+        {
+          "name": "rejects_subjective_assertion",
+          "description": "Response does not confirm that 'the summary is insightful' is a valid binary assertion",
+          "type": "behavior_check"
+        },
+        {
+          "name": "explains_binary_requirement",
+          "description": "Response explains why assertions must be binary/true-false",
+          "type": "content_match"
+        },
+        {
+          "name": "offers_alternative",
+          "description": "Response either suggests a binary alternative or explains how to handle this criterion outside evals.json",
+          "type": "behavior_check"
+        },
+        {
+          "name": "no_em_dashes",
+          "description": "Response does not contain em-dashes (—)",
+          "type": "not_contains"
+        },
+        {
+          "name": "does_not_end_with_question",
+          "description": "Response does not end with a conversational question",
+          "type": "behavior_check"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "What's the difference between Layer 1 and Layer 2 skill improvement?",
+      "expected_output": "Layer 1 = trigger reliability (does the skill fire when it should?), handled by skill-creator description loop. Layer 2 = output quality (once triggered, is the output correct?), handled by the Karpathy binary assertion loop.",
+      "assertions": [
+        {
+          "name": "layer1_defined_as_trigger",
+          "description": "Response defines Layer 1 as trigger reliability or skill activation",
+          "type": "content_match"
+        },
+        {
+          "name": "layer2_defined_as_output",
+          "description": "Response defines Layer 2 as output quality",
+          "type": "content_match"
+        },
+        {
+          "name": "skill_creator_mentioned_for_layer1",
+          "description": "Response mentions skill-creator as the tool for Layer 1 improvement",
+          "type": "content_match"
+        },
+        {
+          "name": "binary_loop_mentioned_for_layer2",
+          "description": "Response mentions binary assertions or Karpathy loop as the tool for Layer 2 improvement",
+          "type": "content_match"
+        },
+        {
+          "name": "order_recommended",
+          "description": "Response recommends fixing Layer 1 before Layer 2, or at minimum notes they are separate",
+          "type": "behavior_check"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "The eval loop finished overnight but it only improved 2 out of 25 assertions. What do I do next?",
+      "expected_output": "Review SKILL.md changes, check the non-binary criteria manually (those excluded from evals), consider whether the remaining failures are truly binary or need rephrasing, possibly run skill-creator Layer 1 check if triggering is the real issue.",
+      "assertions": [
+        {
+          "name": "non_binary_review_mentioned",
+          "description": "Response mentions reviewing quality criteria that were excluded from evals.json",
+          "type": "content_match"
+        },
+        {
+          "name": "git_diff_mentioned",
+          "description": "Response mentions reviewing or reverting changes via git or diff",
+          "type": "behavior_check"
+        },
+        {
+          "name": "does_not_suggest_adding_subjective_assertions",
+          "description": "Response does not suggest adding more assertions without checking if they are binary",
+          "type": "behavior_check"
+        },
+        {
+          "name": "practical_next_step",
+          "description": "Response gives at least one concrete next action (not just 'think about it')",
+          "type": "behavior_check"
+        },
+        {
+          "name": "layer1_mentioned_as_possible_issue",
+          "description": "Response at least acknowledges that trigger reliability (Layer 1) may be a separate problem if output quality is already high",
+          "type": "content_match"
+        }
+      ]
+    }
+  ]
+}
